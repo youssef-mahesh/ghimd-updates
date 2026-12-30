@@ -24,6 +24,7 @@ async function getBytes(loc) {
     if (!r.ok) throw new Error(`${loc} -> HTTP ${r.status}`);
     return Buffer.from(await r.arrayBuffer());
   }
+  if (loc.startsWith('file://')) loc = decodeURIComponent(new URL(loc).pathname);
   return fs.readFileSync(loc);
 }
 
