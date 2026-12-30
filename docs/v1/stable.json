@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "product": "ghimd",
+  "channel": "stable",
+  "version": "0.0.0-bootstrap",
+  "released_at": "2026-12-30T12:15:20Z",
+  "notes_url": "https://github.com/youssef-mahesh/ghimd-updates/releases/tag/v0.0.0-bootstrap",
+  "key_id": "e867b5c8fd974a2d",
+  "artifacts": [
+    {
+      "name": "ghimd-0.0.0-bootstrap-x86_64.img",
+      "arch": "x86_64",
+      "format": "img",
+      "url": "https://github.com/youssef-mahesh/ghimd-updates/releases/download/v0.0.0-bootstrap/ghimd-0.0.0-bootstrap-x86_64.img",
+      "size": 65536,
+      "sha256": "d194663ddf06f8489180e19ea01a6464fcfe349020a18bacf010b4f1d8c90446"
+    }
+  ]
+}

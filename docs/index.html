@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ghimd updates</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; max-width: 46rem; margin: 4rem auto; padding: 0 1.25rem; color: #1a1a1a; }
+  h1 { font-size: 1.1rem; letter-spacing: .02em; }
+  table { border-collapse: collapse; width: 100%; margin: 1.5rem 0; }
+  th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #e5e5e5; }
+  code { background: #f4f4f4; padding: .1rem .3rem; }
+  a { color: #0a5ad4; }
+</style>
+<h1>Ghimd updates</h1>
+<p>Release artifacts and the signed update manifest for Ghimd (غِمد).</p>
+<table>
+  <tr><th>Manifest</th><td><a href="/ghimd-updates/v1/stable.json">v1/stable.json</a></td></tr>
+  <tr><th>Signature</th><td><a href="/ghimd-updates/v1/stable.json.sig">v1/stable.json.sig</a></td></tr>
+  <tr><th>Public key</th><td><a href="/ghimd-updates/keys/update.raw">keys/update.raw</a></td></tr>
+</table>
+<p>Every manifest is signed with ed25519. A machine verifies the signature over the exact bytes before it reads the file, then checks the image's size and sha256 before it installs anything.</p>
