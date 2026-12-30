@@ -1,40 +1,26 @@
-# ghimd-updates
+ghimd-updates
 
-Release artifacts and the signed update manifest for **Ghimd** (غِمد), the system whose kernel is Lubb.
+Update channel for Ghimd, an operating system written from scratch in Rust.
 
-This repository holds no source code. It exists so a Ghimd machine can answer one question with no account, no token and no paid service:
+This repository contains no system source code. It contains the release plumbing only:
 
-> What is the newest version, where is its image, and is it really ours?
+- v1/stable.json - the manifest a Ghimd system reads to find the current version
+- v1/stable.json.sig - detached ed25519 signature over that manifest
+- keys/update.raw - the public key that verifies it
+- tools/ - the reference verifier and the publish script
 
-## What is here
+Artifacts are published as GitHub Releases. The manifest URL never changes; publishing a release replaces the file behind it.
 
-| Path | What it is |
-| --- | --- |
-| `docs/v1/stable.json` | the current stable manifest, served by GitHub Pages |
-| `docs/v1/stable.json.sig` | ed25519 signature over the exact bytes of that file |
-| `docs/keys/update.raw` | the public key: 32 raw bytes, base64, one line |
-| `docs/keys/update.pub` | the same key as SPKI DER, for tools that want a normal public key file |
-| `tools/build-manifest.mjs` | hashes the artifact, writes the manifest, signs it |
-| `tools/publish-release.sh` | uploads an artifact to a release, rebuilds the manifest, pushes |
-| `tools/verify-update.mjs` | reference verifier: the behaviour the in-system updater must reproduce |
-| `docs/UPDATES.md` | the design, the limits, the costs and what is still missing |
+## How an update is checked
 
-## Publish a release
+1. Fetch the manifest and its signature.
+2. Verify the signature against the public key, before parsing the manifest.
+3. Compare version, architecture and format with the running system.
+4. Download the artifact and check its size and sha256.
+5. Apply.
 
-```sh
-GH_TOKEN=... REPO=youssef-mahesh/ghimd-updates \
-KEY_FILE=/path/to/signing-key \
-tools/publish-release.sh 0.1.0 ./ghimd-0.1.0-x86_64.img notes.md
-```
+A manifest that fails any step is discarded. Nothing unsigned is applied.
 
-The signing key is not in this repository. It lives in the vault under the name **Ghimd update signing key**; `tools vault write-file --name "Ghimd update signing key" --key password` puts it at a private path for the length of one command.
+## Status
 
-## Check a manifest
-
-```sh
-node tools/verify-update.mjs \
-  --manifest https://youssef-mahesh.github.io/ghimd-updates/v1/stable.json \
-  --pubkey docs/keys/update.raw
-```
-
-Add `--download /tmp/ghimd-dl` to also fetch the image and check its size and sha256.
+Pre-release. The only artifact published so far is a dummy file used to prove the channel works end to end. It is not a build of the system.
