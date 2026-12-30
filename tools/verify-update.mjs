@@ -32,7 +32,13 @@ const pubRaw = Buffer.from(pubB64, 'base64');
 const spkiDer = pubRaw.length === 32
   ? Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), pubRaw])
   : pubRaw;
-const publicKey = crypto.createPublicKey({ key: spkiDer, format: 'der', type: 'spki' });
+let publicKey;
+try {
+  publicKey = crypto.createPublicKey({ key: spkiDer, format: 'der', type: 'spki' });
+} catch (e) {
+  console.error('public key is not a usable ed25519 key: ' + e.message);
+  process.exit(2);
+}
 
 const body = await getBytes(flags.manifest);
 const sig = Buffer.from((await getBytes(flags.manifest + '.sig')).toString('utf8').trim(), 'base64');

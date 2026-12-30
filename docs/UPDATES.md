@@ -77,6 +77,7 @@ https://github.com/youssef-mahesh/ghimd-updates/releases/download/v<version>/<fi
 | Pages bandwidth | 100 GB a month, soft | serving stops if it is badly exceeded; the manifest is tiny, the images come from releases |
 | Pages builds | 10 an hour, soft | the publish script pushes once per release |
 | Release download bandwidth | not limited by GitHub's stated policy | - |
+| Pages caching | `Cache-Control: max-age=600` | a device may see a new manifest up to ten minutes late |
 
 ## What costs money
 
@@ -91,3 +92,15 @@ The one place a cost could appear is a host added later on a paid tier. Cloudfla
 - **Delta updates.** Every update ships a whole image. For a 70 MB image on a metered connection that is wasteful; a block-level diff is the next real step, not a cosmetic one.
 - **Key rotation.** One key signs today. Rotation means shipping a second public key in `docs/keys/` and adding it to the client's trust set before the old one signs anything else.
 - **Automation.** Publishing is a script run by hand. A GitHub Actions workflow on a tag would remove the hand, but the signing key would then have to live in a repository secret instead of the vault, which is a decision about where the key lives, not a technical one.
+
+## What was measured, 30 December 2026
+
+Against the live endpoints, from a machine with no GitHub account and no token:
+
+- `GET /v1/stable.json` -> 200, `application/json`, 631 bytes; `GET /v1/stable.json.sig` -> 200, 89 bytes; `GET /keys/update.raw` -> 200, 44 bytes.
+- Signature verified against the published public key, key id `e867b5c8fd974a2d`.
+- Artifact downloaded from the release URL, 65536 bytes, sha256 `d194663ddf06f8489180e19ea01a6464fcfe349020a18bacf010b4f1d8c90446`, matching the manifest.
+- One byte changed in the manifest after signing -> refused, "SIGNATURE INVALID".
+- A manifest honestly signed but with a wrong `size` -> refused at the size check.
+- One byte flipped in the artifact, size unchanged -> refused at the sha256 check.
+- An unusable public key -> refused before any network read.
